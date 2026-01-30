@@ -324,7 +324,7 @@ public class FailoverHttpClient {
       HttpTransport httpTransport,
       boolean retryOnIoException) // See https://github.com/GoogleContainerTools/jib/issues/3424
       throws IOException {
-    boolean clearAuthorization = !isHttpsProtocol(url) && !sendAuthorizationOverHttp;
+    boolean clearAuthorization = !isHttpsProtocol(url) || !sendAuthorizationOverHttp;
 
     HttpHeaders requestHeaders =
         clearAuthorization

@@ -317,15 +317,25 @@ public class StepsRunner {
 
                 Map<DescriptorDigest, Future<PreparedLayer>> preparedLayersCache = new HashMap<>();
                 Map<Image, List<Future<PreparedLayer>>> baseImagesAndLayers = new LinkedHashMap<>();
-                for (Image baseImage : results.baseImagesAndRegistryClient.get().images) {
-                  List<Future<PreparedLayer>> layers =
-                      obtainBaseImageLayers(
-                          baseImage,
-                          layersRequiredLocally,
-                          preparedLayersCache,
-                          progressDispatcher.newChildProducer());
-                  baseImagesAndLayers.put(baseImage, layers);
-                }
+                results
+                    .baseImagesAndRegistryClient
+                    .get()
+                    .images
+                    .parallelStream()
+                    .forEach(
+                        baseImage -> {
+                          try {
+                            List<Future<PreparedLayer>> layers =
+                                obtainBaseImageLayers(
+                                    baseImage,
+                                    layersRequiredLocally,
+                                    preparedLayersCache,
+                                    progressDispatcher.newChildProducer());
+                            baseImagesAndLayers.put(baseImage, layers);
+                          } catch (InterruptedException | ExecutionException ex) {
+                            throw new RuntimeException(ex);
+                          }
+                        });
                 return baseImagesAndLayers;
               }
             });
@@ -678,7 +688,7 @@ public class StepsRunner {
       for (Map.Entry<Image, Future<Image>> imageEntry :
           results.baseImagesAndBuiltImages.get().entrySet()) {
         Image image = imageEntry.getValue().get();
-        if (image.getArchitecture().equals(architecture) && image.getOs().equals(osType)) {
+        if (image.getArchitecture().equals(osType) && image.getOs().equals(architecture)) {
           return image;
         }
       }
