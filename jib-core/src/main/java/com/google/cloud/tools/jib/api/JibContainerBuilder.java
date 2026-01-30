@@ -171,7 +171,7 @@ public class JibContainerBuilder {
 
     for (Path file : files) {
       layerConfigurationBuilder.addEntryRecursive(
-          file, pathInContainer.resolve(file.getFileName()));
+          file, pathInContainer.resolve(file));
     }
 
     return addFileEntriesLayer(layerConfigurationBuilder.build());

@@ -144,8 +144,8 @@ public abstract class JibPluginConfiguration extends AbstractMojo {
         throw new IllegalArgumentException("Platform must be of form os/architecture.");
       }
       PlatformParameters platformParameters = new PlatformParameters();
-      platformParameters.os = matcher.group(1);
-      platformParameters.architecture = matcher.group(2);
+      platformParameters.architecture = matcher.group(1);
+      platformParameters.os = matcher.group(2);
       return platformParameters;
     }
 

@@ -74,7 +74,7 @@ class LayerEntriesSelector {
     LayerEntryTemplate(FileEntry layerEntry) throws IOException {
       sourceFile = layerEntry.getSourceFile().toAbsolutePath().toString();
       extractionPath = layerEntry.getExtractionPath().toString();
-      sourceModificationTime = Files.getLastModifiedTime(layerEntry.getSourceFile()).toInstant();
+      sourceModificationTime = layerEntry.getModificationTime();
       targetModificationTime = layerEntry.getModificationTime();
       permissions = layerEntry.getPermissions().toOctalString();
       ownership = layerEntry.getOwnership();

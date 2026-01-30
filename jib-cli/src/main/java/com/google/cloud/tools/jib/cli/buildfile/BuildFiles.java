@@ -98,7 +98,8 @@ public class BuildFiles {
 
     Optional<LayersSpec> layersSpec = buildFile.getLayers();
     if (layersSpec.isPresent()) {
-      containerBuilder.setFileEntriesLayers(Layers.toLayers(projectRoot, layersSpec.get()));
+      containerBuilder.setFileEntriesLayers(
+          Layers.toLayers(buildFilePath.getParent(), layersSpec.get()));
     }
     return containerBuilder;
   }

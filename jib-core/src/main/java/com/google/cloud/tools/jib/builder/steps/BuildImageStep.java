@@ -200,8 +200,6 @@ class BuildImageStep implements Callable<Image> {
       Image baseImage, ContainerConfiguration containerConfiguration) {
     boolean shouldInherit =
         baseImage.getProgramArguments() != null
-            // Inherit CMD only when inheriting ENTRYPOINT.
-            && containerConfiguration.getEntrypoint() == null
             && containerConfiguration.getProgramArguments() == null;
 
     ImmutableList<String> programArgumentsToUse =
