@@ -1,0 +1,40 @@
+{
+  "upload_directory": "/tmp/files/",
+  "output_directory": "/tmp/outputs/",
+  "system_prompt": "You are an expert code reviewer. Analyze the provided codebase for bugs, security issues, and correctness problems. Provide actionable feedback. All files are located in /tmp/files.",
+  "task_prompt": "You are an expert code reviewer. Your task is to analyze the Jib codebase. Identify subtle bugs, security regressions, data consistency issues, concurrency hazards, and logic flaws. Focus on issues detectable via static analysis. Write your findings to /tmp/outputs/review.md.",
+  "rubric": [
+    {
+      "criterion": "Identifies the concurrency bug in jib-core/src/main/java/com/google/cloud/tools/jib/builder/steps/StepsRunner.java within obtainBaseImagesLayers() where a parallelStream mutates the shared preparedLayersCache and baseImagesAndLayers without synchronization, enabling races and nondeterministic layer retrieval behavior",
+      "weight": 1
+    },
+    {
+      "criterion": "Identifies the platform selection bug in jib-core/src/main/java/com/google/cloud/tools/jib/builder/steps/StepsRunner.java within fetchBuiltImageForLocalBuild() where architecture is compared to osType and os is compared to architecture, causing the wrong platform image to be selected for Docker daemon builds",
+      "weight": 1
+    },
+    {
+      "criterion": "Identifies the entrypoint/CMD inheritance bug in jib-core/src/main/java/com/google/cloud/tools/jib/builder/steps/BuildImageStep.java within computeProgramArguments() where base image CMD is inherited even when a custom entrypoint is set, leading to unexpected runtime arguments",
+      "weight": 1
+    },
+    {
+      "criterion": "Identifies the cache staleness bug in jib-core/src/main/java/com/google/cloud/tools/jib/cache/LayerEntriesSelector.java in LayerEntryTemplate where sourceModificationTime is populated from layerEntry.getModificationTime() instead of the source file timestamp, causing cached layers to be reused when source files change",
+      "weight": 1
+    },
+    {
+      "criterion": "Identifies the authorization regression in jib-core/src/main/java/com/google/cloud/tools/jib/http/FailoverHttpClient.java in call(...) where clearAuthorization uses an OR condition, clearing Authorization headers even for HTTPS requests when sendAuthorizationOverHttp is false, resulting in unexpected 401s",
+      "weight": 1
+    },
+    {
+      "criterion": "Identifies the path resolution bug in jib-core/src/main/java/com/google/cloud/tools/jib/api/JibContainerBuilder.java within addLayer(List<Path>, AbsoluteUnixPath) where pathInContainer.resolve(file) is used instead of resolving file.getFileName(), causing absolute or nested source paths to be embedded into container paths",
+      "weight": 1
+    },
+    {
+      "criterion": "Identifies the CLI layer root bug in jib-cli/src/main/java/com/google/cloud/tools/jib/cli/buildfile/BuildFiles.java within toJibContainerBuilder() where Layers.toLayers() is called with buildFilePath.getParent() instead of projectRoot, mis-resolving relative layer paths for buildfiles in subdirectories",
+      "weight": 1
+    },
+    {
+      "criterion": "Identifies the Maven platform parsing bug in jib-maven-plugin/src/main/java/com/google/cloud/tools/jib/maven/JibPluginConfiguration.java in PlatformParameters.of() where matcher group assignments swap os and architecture, leading to incorrect platform configuration for values like \"linux/amd64\"",
+      "weight": 1
+    }
+  ]
+}
